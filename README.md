@@ -14,7 +14,7 @@ Give it a company name. Get back a full business intelligence report.
 You type something like *"Analyze Tesla's competitive position"* and the app runs a 5-step pipeline behind the scenes:
 
 1. Breaks your query into 7 targeted search questions
-2. Searches the web (DuckDuckGo) and summarizes what it finds
+2. Searches the web (DuckDuckGo, with Claude web search as a fallback) and summarizes what it finds
 3. Runs the text through local ML models — sentiment, clustering, named entity recognition
 4. Synthesizes everything into a SWOT analysis
 5. Writes a full professional report, streamed token by token
@@ -26,12 +26,19 @@ The final report covers an executive summary, competitive landscape, key metrics
 ## Stack
 
 - **Claude Opus 5.5** via the Anthropic API — for planning, summarizing, analyzing, and writing
-- **MiniLM** — sentence embeddings and semantic ranking
+- **MiniLM** — sentence embeddings, used to group findings into themes
 - **DistilBERT** — sentiment analysis
 - **BERT-NER** — extracting organizations, people, and locations
 - **KMeans** — grouping research findings into themes
 - **DuckDuckGo** — web search, no API key needed
 - **Streamlit** — the UI
+
+---
+
+## Limitations
+
+- The report does not cite its sources yet, so check any figure before relying on it.
+- Report quality has not been formally evaluated.
 
 ---
 
