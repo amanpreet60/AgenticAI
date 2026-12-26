@@ -1,6 +1,8 @@
 import json
 
-from sources import Source, cited_numbers, clean_citations, format_sources, rank_sources, reference_list, save_run
+from sources import (
+    Source, cited_numbers, clean_citations, format_sources, is_web_link, rank_sources, reference_list, save_run,
+)
 
 
 def make(text, query="revenue", url=None):
@@ -10,6 +12,12 @@ def make(text, query="revenue", url=None):
 def embed(texts):
     """Stand-in for MiniLM: 2-D vectors where 'revenue...' points one way and the rest another."""
     return [[1.0, 0.1 * len(t)] if t.startswith("revenue") else [0.1, 1.0] for t in texts]
+
+
+def test_only_full_web_links_are_usable():
+    assert is_web_link("https://example.com/page")
+    for bad in ["/go/v1/AcYCCXzp", "", "javascript:alert(1)", "https://"]:
+        assert not is_web_link(bad)
 
 
 def test_ranking_keeps_best_results_first():

@@ -20,6 +20,12 @@ class Source(BaseModel):
     text: str
 
 
+def is_web_link(url: str) -> bool:
+    """False for partial links such as /go/v1/..., which the search library sometimes returns."""
+    parts = urlparse(url)
+    return parts.scheme in ("http", "https") and bool(parts.netloc)
+
+
 def rank_sources(sources: list[Source], embed, k: int = 4) -> list[Source]:
     """Keep the k results closest in meaning to the search that found them.
 

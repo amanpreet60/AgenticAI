@@ -12,7 +12,7 @@ from transformers import pipeline as hf_pipeline
 from ddgs import DDGS
 from ddgs.exceptions import DDGSException
 
-from sources import Source, clean_citations, format_sources, rank_sources, reference_list, save_run
+from sources import Source, clean_citations, format_sources, is_web_link, rank_sources, reference_list, save_run
 
 warnings.filterwarnings("ignore")
 transformers.logging.set_verbosity_error()
@@ -232,7 +232,7 @@ def research_task(task: str) -> tuple[list[Source], str]:
     "duckduckgo", "claude" (fallback used) or "" when nothing was found."""
     found = [
         Source(query=task, title=r.get("title") or r["href"], url=r["href"], text=r["body"])
-        for r in web_search(task) if r.get("body") and r.get("href")
+        for r in web_search(task) if r.get("body") and is_web_link(r.get("href", ""))
     ]
     if found:
         return found, "duckduckgo"
