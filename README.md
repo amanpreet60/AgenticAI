@@ -14,10 +14,12 @@ Give it a company name. Get back a full business intelligence report.
 You type something like *"Analyze Tesla's competitive position"* and the app runs a 5-step pipeline behind the scenes:
 
 1. Breaks your query into 7 targeted search questions
-2. Searches the web (DuckDuckGo, with Claude web search as a fallback) and summarizes what it finds
-3. Runs the text through local ML models — sentiment, clustering, named entity recognition
-4. Synthesizes everything into a SWOT analysis
-5. Writes a full professional report, streamed token by token
+2. Searches the web (DuckDuckGo, with Claude web search as a fallback) and keeps each result's title, link and text
+3. Ranks the results with MiniLM, keeps the 4 closest to each search, and runs local ML models on them — sentiment, clustering, named entity recognition
+4. Synthesizes the numbered sources into a SWOT analysis
+5. Writes a full report that cites its sources with markers like `[3]`, streamed token by token
+
+The code, not the model, checks that every marker matches a real source and builds the reference list. Each run's report and sources are saved in `runs/`.
 
 The final report covers an executive summary, competitive landscape, key metrics, and strategic recommendations. You can download it as Markdown when it's done.
 
@@ -25,11 +27,11 @@ The final report covers an executive summary, competitive landscape, key metrics
 
 ## Stack
 
-- **Claude Opus 5.5** via the Anthropic API — for planning, summarizing, analyzing, and writing
-- **MiniLM** — sentence embeddings, used to group findings into themes
+- **Claude Opus 5.5** via the Anthropic API — for planning, analyzing, and writing
+- **MiniLM** — sentence embeddings, used to rank sources and group them into themes
 - **DistilBERT** — sentiment analysis
 - **BERT-NER** — extracting organizations, people, and locations
-- **KMeans** — grouping research findings into themes
+- **KMeans** — grouping sources into themes
 - **DuckDuckGo** — web search, no API key needed
 - **Streamlit** — the UI
 
@@ -37,8 +39,9 @@ The final report covers an executive summary, competitive landscape, key metrics
 
 ## Limitations
 
-- The report does not cite its sources yet, so check any figure before relying on it.
-- Report quality has not been formally evaluated.
+- A citation shows which source a claim came from, not that the source fully supports it. How often it does has not been measured yet.
+- Sources are short search snippets, not full pages.
+- The notebook is an earlier version without citations.
 
 ---
 
@@ -52,6 +55,8 @@ cd AgenticAI
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+Run the tests with `pip install pytest` and `python -m pytest`.
 
 Either paste your key in the sidebar, or create a `.env` file in the project root (it's gitignored):
 
